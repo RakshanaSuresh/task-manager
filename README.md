@@ -1,42 +1,58 @@
-Task Manager
+# 📝 Task Manager
 
-A full-stack Task Manager application built with React, Node.js, Express, JWT authentication, and MySQL.
+A full-stack Task Manager application built with **React**, **Node.js**, **Express**, **JWT authentication**, and **MySQL**.
 
-Features
-User registration
-User login
-JWT authentication
-Protected dashboard
-Logout
-Add tasks
-Edit tasks
-Delete tasks
-Complete / Undo tasks
-Search tasks
-Filter tasks
-Task statistics
-User-specific tasks
-MySQL database storage
-Password hashing with bcrypt
-Technologies
-Frontend
-React
-Vite
-React Router
-Axios
-CSS
-Backend
-Node.js
-Express.js
-JWT
-bcryptjs
-MySQL
-dotenv
-CORS
-Project Structure
+Users can register, log in, and manage their own personal tasks through a protected dashboard — with full create, edit, delete, complete, search, and filter functionality.
+
+
+
+---
+
+## ✨ Features
+
+- 🔐 User registration & login
+- 🔑 JWT-based authentication
+- 🛡️ Protected dashboard routes
+- 🚪 Logout functionality
+- ➕ Add tasks
+- ✏️ Edit tasks
+- 🗑️ Delete tasks
+- ✅ Complete / undo tasks
+- 🔍 Search tasks
+- 🧮 Filter tasks
+- 📊 Task statistics
+- 👤 User-specific task lists
+- 🗄️ MySQL database storage
+- 🔒 Password hashing with bcrypt
+
+---
+
+## 🛠️ Technologies
+
+**Frontend**
+- React
+- Vite
+- React Router
+- Axios
+- CSS
+
+**Backend**
+- Node.js
+- Express.js
+- JWT (jsonwebtoken)
+- bcryptjs
+- MySQL
+- dotenv
+- CORS
+
+---
+
+## 📁 Project Structure
+
+```
 React/
 │
-├── task-manager/
+├── task-manager/                 # Frontend (React + Vite)
 │   ├── src/
 │   │   ├── components/
 │   │   ├── context/
@@ -46,105 +62,149 @@ React/
 │   │   └── main.jsx
 │   └── package.json
 │
-├── task-manager-server/
+├── task-manager-server/          # Backend (Express + MySQL)
 │   ├── db.js
 │   ├── server.js
 │   ├── .env
 │   └── package.json
 │
 └── README.md
-Database
+```
 
-The application uses MySQL.
+---
 
-Main tables:
+## 🗄️ Database
 
-users
-tasks
+The application uses **MySQL**.
 
-Users are connected to their tasks using:
+**Main tables:**
+- `users`
+- `tasks`
 
+Users are connected to their tasks via a foreign key relationship:
+
+```
 users.id
-     ↓
+   ↓
 tasks.user_id
+```
 
-This allows each user to see only their own tasks.
+This ensures each user can only see and manage their own tasks.
 
-Environment Variables
+### Schema
 
-Create a .env file inside:
+```sql
+CREATE DATABASE IF NOT EXISTS task_manager;
+USE task_manager;
 
-task-manager-server/
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(100) UNIQUE NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
-Example:
+CREATE TABLE tasks (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  description TEXT,
+  completed BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+```
 
+> 💡 Save this as `schema.sql` in `task-manager-server/` and run it with:
+> `mysql -u root -p < schema.sql`
+
+---
+
+## ⚙️ Environment Variables
+
+Create a `.env` file inside `task-manager-server/`:
+
+```env
 DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=
 DB_NAME=task_manager
 JWT_SECRET=your_secret_key
+PORT=5000
+```
 
-Do not upload .env to GitHub.
+> ⚠️ Do **not** upload `.env` to GitHub.
 
-Make sure .gitignore contains:
+Make sure `.gitignore` contains:
 
+```
 node_modules/
 .env
 dist/
-Backend Setup
+```
 
-Open a terminal:
+---
 
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js (v18 or higher recommended)
+- npm
+- MySQL (v8 or higher recommended)
+
+### Backend Setup
+
+```bash
 cd task-manager-server
-
-Install dependencies:
-
 npm install
-
-Start the backend:
-
 node server.js
+```
 
-The API runs on:
+The API runs on: **http://localhost:5000**
 
-http://localhost:5000
-Frontend Setup
+### Frontend Setup
 
-Open another terminal:
+Open a second terminal:
 
+```bash
 cd task-manager
-
-Install dependencies:
-
 npm install
-
-Start the React application:
-
 npm run dev
+```
 
-Vite will provide the local development URL.
+The frontend runs on: **http://localhost:5173** (default Vite port)
 
-Authentication Flow
+> Ensure the backend's CORS configuration allows requests from your frontend origin (e.g. `http://localhost:5173`).
+
+---
+
+## 🔐 Authentication Flow
+
+```
 React Login
-     ↓
+   ↓
 Axios
-     ↓
+   ↓
 POST /api/auth/login
-     ↓
+   ↓
 Express
-     ↓
+   ↓
 MySQL
-     ↓
-Password verification
-     ↓
+   ↓
+Password verification (bcrypt)
+   ↓
 JWT generated
-     ↓
+   ↓
 JWT stored in localStorage
-     ↓
+   ↓
 Protected Dashboard
+```
 
-For protected requests:
+**For protected requests:**
 
+```
 React
   ↓
 Axios Interceptor
@@ -156,30 +216,90 @@ Express Authentication Middleware
 JWT verification
   ↓
 MySQL
-API Endpoints
-Authentication
-POST /api/auth/register
-POST /api/auth/login
-Tasks
-GET    /api/tasks
-POST   /api/tasks
-PUT    /api/tasks/:id
-DELETE /api/tasks/:id
+```
 
-Task endpoints require JWT authentication.
+---
 
-Git Workflow
+## 📡 API Endpoints
+
+### Authentication
+
+| Method | Endpoint             | Description         | Auth Required |
+|--------|-----------------------|----------------------|----------------|
+| POST   | `/api/auth/register`  | Register a new user | ❌ |
+| POST   | `/api/auth/login`     | Log in and get a JWT | ❌ |
+
+**Register — Request Body**
+```json
+{
+  "name": "Jane Doe",
+  "email": "jane@example.com",
+  "password": "yourpassword"
+}
+```
+
+**Login — Request Body**
+```json
+{
+  "email": "jane@example.com",
+  "password": "yourpassword"
+}
+```
+
+**Login — Response**
+```json
+{
+  "token": "jwt_token_here",
+  "user": {
+    "id": 1,
+    "name": "Jane Doe",
+    "email": "jane@example.com"
+  }
+}
+```
+
+### Tasks
+
+All task endpoints require a valid JWT in the `Authorization` header:
+`Authorization: Bearer <token>`
+
+| Method | Endpoint          | Description          |
+|--------|--------------------|------------------------|
+| GET    | `/api/tasks`       | Get all tasks for the logged-in user |
+| POST   | `/api/tasks`       | Create a new task |
+| PUT    | `/api/tasks/:id`   | Update an existing task |
+| DELETE | `/api/tasks/:id`   | Delete a task |
+
+**Create Task — Request Body**
+```json
+{
+  "title": "Finish README",
+  "description": "Polish the project documentation",
+  "completed": false
+}
+```
+
+---
+
+## 🔄 Git Workflow
 
 After making changes:
 
+```bash
 git status
 git add .
 git commit -m "Describe your changes"
 git push
-Author
+```
 
-Rakshana Suresh
+---
 
-License
+## 👤 Author
+
+**Rakshana Suresh**
+
+---
+
+## 📄 License
 
 This project is created for educational purposes.
